@@ -1,0 +1,43 @@
+diff --git a/Makefile b/Makefile
+index bba6d63..3184da1 100644
+--- a/Makefile
++++ b/Makefile
+@@ -35,3 +35,25 @@ ETCDIR=etc
+ apply_header:
+ 	headache -c $(ETCDIR)/headache_config -h $(ETCDIR)/header *.sail *.v
+ 
++# Local differential testing. Use the active environment when it has Rocq.
++DIFF_SWITCH ?= sail-small-arm
++DIFF_RUN ?= $(if $(shell command -v rocq),,opam exec --switch=$(DIFF_SWITCH) --)
++SEED ?= 1
++COUNT ?= 1000
++DIFF_FLAGS ?=
++
++.PHONY: test-quick test test-patches test-proof fuzz test-unit
++test-unit:
++	python3 -m unittest discover -s tests
++
++test-quick: PROFILE = quick
++test test-patches: PROFILE = routine
++test-patches: EXPERIMENT = --patches
++test-proof: PROFILE = proofs
++fuzz: PROFILE = fuzz
++
++test-quick test test-patches test-proof fuzz: test-unit
++	@mkdir -p .diff
++	@TMPDIR="$(CURDIR)/.diff" $(DIFF_RUN) dune build --root .
++	@TMPDIR="$(CURDIR)/.diff" $(DIFF_RUN) python3 tests/runner.py $(PROFILE) \
++	  $(EXPERIMENT) --seed $(SEED) --count $(COUNT) $(DIFF_FLAGS)
+diff --git a/dune b/dune
+index ded445d..773967c 100644
+--- a/dune
++++ b/dune
+@@ -6,7 +6,7 @@
+    armV8_types
+    armV8
+  )
+- (theories stdpp stdpp.bitvector SailStdpp RecordUpdate)
++ (theories Ltac2 Stdlib stdpp stdpp.bitvector SailStdpp RecordUpdate)
+ )
+ 
+ (rule

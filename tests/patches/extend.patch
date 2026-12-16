@@ -1,0 +1,16 @@
+--- a/armV8_A64_lib.sail
++++ b/armV8_A64_lib.sail
+@@ -801,10 +801,9 @@
+   };
+ 
+   let len = uMin(len, length(_val) - shift);
+-  assert( len >= 1 & 'S + len < 'N);
+-/*  let a = (_val[(len - 1)..0]);*/
+-  /* Zeros() */
+-  Extend((_val[(len - 1)..0]) @ (Zeros() : bits('S)), _unsigned)
++  assert(len >= 1 & 'S + len <= 'N);
++  let operand = _val[(len - 1)..0] @ (Zeros() : bits('S));
++  if len + shift == N then operand else Extend(operand, _unsigned)
+ }
+ 
+ /** ENUMERATE:aarch64/instrs/extendreg/ExtendType */

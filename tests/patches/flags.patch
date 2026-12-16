@@ -1,0 +1,13 @@
+--- a/armV8_common_lib.sail
++++ b/armV8_common_lib.sail
+@@ -530,8 +530,8 @@
+   result : bits('N) = __GetSlice_int('N, unsigned_sum, 0); /* same value as signed_sum<N-1:0> */
+   n : bit = result[(length(result)) - 1];
+   z : bit = if IsZero(result) then b1 else b0;
+-  c : bit = if UInt(result) == unsigned_sum then b1 else b0;
+-  v : bit = if SInt(result) == signed_sum then b1 else b0;
++  c : bit = if UInt(result) == unsigned_sum then b0 else b1;
++  v : bit = if SInt(result) == signed_sum then b0 else b1;
+   (result,[n,z,c,v])
+   /* (result,[n]:[z]:[c]:[v]) */
+ }

@@ -1,0 +1,20 @@
+--- a/armV8.sail
++++ b/armV8.sail
+@@ -82,7 +82,7 @@
+   BitfieldMove : {'R 'r 's, RegisterSize('R) & 0 <= 'r < 'R & 0 <= 's < 'R. (reg_index,reg_index,int('R),boolean,boolean,int('r),int('s),bits('R),bits('R))},
+   ExtractRegister : {'R 'lsb, RegisterSize('R) & 0 <= 'lsb <= 'R. (reg_index,reg_index,reg_index,int('R),int('lsb))},
+   LogicalImmediate : {'R, RegisterSize('R). (reg_index,reg_index,int('R),boolean,LogicalOp,bits('R))},
+-  MoveWide : {'R 'pos, RegisterSize('R) & 0 <= 'pos < div('R, 2). (reg_index,int('R),bits(16),int('pos),MoveWideOp)},
++  MoveWide : {'R 'pos, RegisterSize('R) & 0 <= 'pos & 'pos + 16 <= 'R. (reg_index,int('R),bits(16),int('pos),MoveWideOp)},
+   Address : (reg_index,boolean,bits(64)),
+   AddSubExtendRegister : {'R, RegisterSize('R). (reg_index,reg_index,reg_index,int('R),boolean,boolean,ExtendType,range(0,7))},
+   AddSubShiftedRegister : {'R, RegisterSize('R). (reg_index,reg_index,reg_index,int('R),boolean,boolean,ShiftType,range(0,63))},
+@@ -1852,7 +1852,7 @@
+ 
+   if sf == b0 & hw[1] == b1 then UnallocatedEncoding();
+   let pos = UInt(hw@0b0000);
+-  assert(pos < (datasize / 2));
++  assert(pos + 16 <= datasize);
+ 
+   Some(MoveWide(d,datasize,imm,pos,opcode));
+ }

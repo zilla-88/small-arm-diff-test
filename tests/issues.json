@@ -1,0 +1,37 @@
+{
+  "SA01": {
+    "case": "carry",
+    "summary": "AddWithCarry inverts C and V. A later carry-dependent instruction can also produce the wrong register value.",
+    "patch": "patches/flags.patch"
+  },
+  "SA02": {
+    "case": "wide",
+    "summary": "MoveWide rejects the top half of the valid immediate positions.",
+    "patch": "patches/wide.patch"
+  },
+  "SA03": {
+    "case": "extend",
+    "summary": "ExtendReg rejects a shifted operand that already occupies the destination width. This includes register-offset memory accesses.",
+    "patch": "patches/extend.patch"
+  },
+  "SA04": {
+    "case": "nzcv-readback",
+    "summary": "Writing NZCV preserves reserved low bits which a subsequent MRS reads back.",
+    "patch": "patches/nzcv.patch"
+  },
+  "SA05": {
+    "case": "link-target",
+    "summary": "BLR X30 reads its target after writing the link. The sequential patch changes an intentional concurrency-model ordering.",
+    "patch": "patches/link.patch"
+  },
+  "SA06": {
+    "case": "breakpoint",
+    "summary": "AArch64_SoftwareBreakpoint exits the model. It does not deliver a modeled exception.",
+    "patch": null
+  },
+  "SA07": {
+    "case": "alignment",
+    "summary": "The model exits at AArch64_Abort on an unaligned exclusive load. The local Linux run completed the load. This observation is platform dependent.",
+    "patch": null
+  }
+}

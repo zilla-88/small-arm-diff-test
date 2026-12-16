@@ -1,0 +1,20 @@
+--- a/armV8_A64_lib.sail
++++ b/armV8_A64_lib.sail
+@@ -732,7 +732,7 @@
+ val System_Get : (uinteger, uinteger, uinteger, uinteger, uinteger) -> bits(64) effect{escape,rreg}
+ function System_Get(op0, op1, crn, crm, op2) -> bits(64) = {
+   match (op0,op1,crn,crm,op2) {
+-    (3,3,4,2,0)  => ZeroExtend(NZCV.bits()),
++    (3,3,4,2,0)  => ZeroExtend(NZCV.bits()[31..28] @ 0x0000000),
+     (3,3,4,2,1)  => ZeroExtend(DAIF.bits()),
+     (3, 3, 13, 0, 2)  => TPIDR_EL0,
+     _ => exit()
+@@ -747,7 +747,7 @@
+ val System_Put : (uinteger, uinteger, uinteger, uinteger, uinteger, bits(64)) -> unit effect {wreg,escape}
+ function System_Put(op0, op1, crn, crm, op2, _val) = {
+   match (op0,op1,crn,crm,op2) {
+-    (3,3,4,2,0)   => NZCV->bits() = _val[31..0],
++    (3,3,4,2,0)   => NZCV->bits() = _val[31..28] @ 0x0000000,
+     (3,3,4,2,1)   => DAIF->bits() = _val[31..0],
+     (3,3,13,0,2)  => TPIDR_EL0 = _val[63..0],
+     _ => exit()
